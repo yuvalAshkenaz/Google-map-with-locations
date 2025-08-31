@@ -1,0 +1,213 @@
+<!DOCTYPE HTML>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
+	<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+	<style type="text/css">
+	/*____________________DEMO_______________________*/
+	body{margin:0;direction:rtl;text-align:right;}
+	.some-btn{margin:100px;font-size:24px;}
+	.google-map{height:100vh;}
+	/*____________________DEMO_______________________*/
+	</style>
+</head>
+<body>
+
+
+<button class="some-btn" data-latitude="32.6706294" data-longitude="35.2306305">לחץ כאן כדי להציג את המיקום של מגדל העמק</button>
+
+<div class="google-map" id="map"></div>
+
+<!-- 
+	מפה עם הרבה אפשרויות
+	עם פופאפ
+ -->
+<script type="text/javascript">
+
+//*********** עיצוב מפה **************
+//https://snazzymaps.com/editor
+//************************************
+
+function mapFunction( latitude, longitude, myZoom, autoClick, rowNumber ) {
+	if( ! jQuery('#map').length ) {
+		return false;
+	}
+	var locations = [
+		{
+			'name'		: "מגדל העמק",
+			'map'		: {
+							'lat'		: 32.6706294,
+							'lng'		: 35.2306305,
+						},
+			'address'	: "לחי 8",
+			'img'		: "https://www.dooble.co.il/areas/site/content/img/dooble102.png",
+			'url'		: "/url"
+		},
+		{
+			'name'		: "name 2",
+			'map'		: {
+							'lat'		: 31.9138303,
+							'lng'		: 35.0063609,
+						},
+			'address'	: "address 2",
+			'img'		: "https://www.dooble.co.il/areas/site/content/img/dooble102.png",
+			'url'		: "/url2"
+		},
+		{
+			'name'		: "name 3",
+			'map'		: {
+							'lat'		: 31.7514585,
+							'lng'		: 35.2095015,
+						},
+			'address'	: "address 3",
+			'img'		: "https://www.dooble.co.il/areas/site/content/img/dooble102.png",
+			'url'		: "/url3"
+		},
+		{
+			'name'		: "name 4",
+			'map'		: {
+							'lat'		: 32.0841527,
+							'lng'		: 34.7997945,
+						},
+			'address'	: "address 4",
+			'img'		: "https://www.dooble.co.il/areas/site/content/img/dooble102.png",
+			'url'		: "/url4"
+		},
+		{
+			'name'		: "name 5",
+			'map'		: {
+							'lat'		: 32.3577813,
+							'lng'		: 34.9078007,
+						},
+			'address'	: "address 5",
+			'img'		: "https://www.dooble.co.il/areas/site/content/img/dooble102.png",
+			'url'		: "/url5"
+		},
+	];
+	
+	var mapContent = '\
+					<div class="map_bunk_in">\
+						[[mapImage]]\
+						<div class="map_bunk_logo">\
+							<div class="map_bunk_in_rgt">\
+								<p class="shimmery">[[name]]</p>\
+								<p class="import">[[address]]</p>\
+								<a href="[[url]]">לפרטים נוספים</a>\
+							</div>\
+							<div class="clear"></div>\
+						</div>\
+					</div>\
+				';
+	if( ! myZoom ) {
+		myZoom = 8;
+	};
+	if( ! latitude ) {
+		var coordinates_empty = true;
+		for( var z = 0; z < locations.length; z++ ) {
+			if( locations[z].map && coordinates_empty ) {
+				latitude = locations[z].map.lat;
+				longitude = locations[z].map.lng;
+				coordinates_empty = false;
+			}
+		};
+	};
+	var map = new google.maps.Map(document.getElementById('map'), {
+		zoom			: myZoom,
+		gestureHandling	: "cooperative", // גלילה עם קונטרול
+		//styles			: style,
+		center			: new google.maps.LatLng(latitude,longitude),
+		mapTypeId		: google.maps.MapTypeId.ROADMAP
+	});
+	var infowindow = new google.maps.InfoWindow();
+	var marker, i;
+	var markersArr = [];
+	
+	//var mapIcon  = new google.maps.MarkerImage('map_icon.png',	// נקודת ציון - תמונה
+	//			   new google.maps.Size(30, 30),  // img size
+	//			   new google.maps.Point(0, 0),
+	//			   new google.maps.Point(15, 15)); // half image size
+	//var mapIcon2 = new google.maps.MarkerImage('map_icon_active.png', // נקודת ציון - תמונה במצב פעיל
+	//			   new google.maps.Size(30, 30),  // img size
+	//			   new google.maps.Point(0, 0),
+	//			   new google.maps.Point(15, 15)); // half image size
+	
+	for (i = 0; i < locations.length; i++){
+		marker = new google.maps.Marker({
+			position: new google.maps.LatLng( locations[i].map.lat, locations[i].map.lng ),
+			map: map
+			//,icon: mapIcon
+		});
+		markersArr.push( marker );
+		
+		// Open click
+		google.maps.event.addListener(marker, 'click', (function(marker, idx) {
+			return function() {
+				var self = jQuery(this);
+				var clicked = self.data('clicked');
+				for( var j=0; j < markersArr.length; j++ ) {
+					//markersArr[j].setIcon(mapIcon);
+					if(markersArr[j]!=this)
+						jQuery(markersArr[j]).data('clicked',false);
+				}
+				if( ! clicked ) {
+					var mapImage = '';
+					if( locations[idx].img ) {
+						mapImage = '<span class="mapImageSpanWrapper"><img src="'+locations[idx].img+'" alt="" width="100" /></span>';
+					}
+					infowindow.setContent(
+						mapContent.replace('[[mapImage]]',mapImage)
+								  .replace('[[name]]',locations[idx].name)
+								  .replace('[[address]]',locations[idx].address)
+								  .replace('[[url]]',locations[idx].url)
+					);
+					
+					infowindow.open(map, marker);
+					//this.setIcon(mapIcon2);
+				} else {
+					//this.setIcon(mapIcon);
+					infowindow.close(map,marker);
+				}
+				self.data('clicked', ! clicked );
+			}
+		})(marker, i));
+		
+		// Close click
+		google.maps.event.addListener(infowindow, 'closeclick', function() {
+			for( var j=0; j < markersArr.length; j++ ) {
+				//markersArr[j].setIcon(mapIcon);
+				jQuery( markersArr[j] ).data('clicked',false);
+			}
+		});
+	};
+	if( autoClick ) {
+		new google.maps.event.trigger( markersArr[rowNumber], 'click' );
+	};
+	
+	//click on outside button move to new location
+	//לחיצה על כפתור חיצוני מזיז את המפה למיקום המתאים ומשנה את הנקודה לפעילה
+	jQuery('.some-btn').on('click', function(){
+		var lat = jQuery(this).attr('data-latitude');
+		var lng = jQuery(this).attr('data-longitude');
+		if( ! lat && ! lng ) {
+			return false;
+		}
+		var newLocation = new google.maps.LatLng(lat,lng);
+		map.panTo( newLocation );
+		
+		//for( var j=0; j < markersArr.length; j++ ) {
+		//	markersArr[j].setIcon( mapIcon );
+		//	if( markersArr[j] != this )
+		//		jQuery(markersArr[j]).data('clicked',false);
+		//}
+		//marker.setIcon( mapIcon2 );
+	});
+};
+</script>
+
+<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?callback=mapFunction&key=&language=he"></script>
+
+
+</body>
+</html>
